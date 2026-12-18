@@ -1,0 +1,533 @@
+# Hierarchical test configuration
+# Board -> Peripheral -> Test Case
+#
+# ======================= [PARAMETER REFERENCE] =======================
+# [PARAM] boards: map<string, board_config>
+# [PARAM] board_config.enabled: bool, true|false
+# [PARAM] board_config.platform: string, Zephyr platform, e.g. gd32f527i_eval/gd32f527
+# [PARAM] board_config.device_serial: string, serial device path, e.g. /dev/ttyUSB0
+# [PARAM] board_config.device_serial_baud: int|string, e.g. 115200
+# [PARAM] board_config.opt_levels: list<string>, supported: default|O0|O1|O2|O3|Os|Ofast|Og
+# [PARAM] board_config.west_flash: string, optional twister --west-flash args
+# [PARAM] board_config.hardware: map<string,string>, optional {peripheral: wiring note}, shown by --hw-guide
+#
+# [PARAM] peripherals: map<string, peripheral_config>
+# [PARAM] peripheral_config.enabled: bool, true|false
+# [PARAM] peripheral_config.test_path: string, twister -T test root path
+# [PARAM] peripheral_config.fixture: string, optional twister fixture
+# [PARAM] peripheral_config.hw_setup: string, optional wiring note (overrides board_config.hardware) for --hw-guide
+# [PARAM] peripheral_config.tests: map<string, test_case>
+#
+# [PARAM] kernel.groups: map<string, kernel_group>
+# [PARAM] kernel_group.enabled: bool, true|false
+# [PARAM] kernel_group.test_path: string, twister -T test root path
+# [PARAM] kernel_group.fixture: string, optional (schema compatible)
+# [PARAM] kernel_group.tests: map<string, test_case>
+#
+# [PARAM] test_case.enabled: bool, true|false
+# [PARAM] test_case.scenario: string, twister -s scenario ID
+# [PARAM] test_case.expect_fail: bool, optional; true for a negative/fault-injection test (a device-side FAIL is the expected pass)
+# ====================================================================
+
+boards:
+  gd32f527i_eval:
+    enabled: false
+    platform: gd32f527i_eval/gd32f527
+    device_serial: /dev/ttyUSB0
+    device_serial_baud: 115200
+    opt_levels:
+    - default
+    # - O1
+    # - O2
+    # - O3
+    # - Os
+    # - Ofast
+    # - Og
+    west_flash: --runner=pyocd
+    peripherals:
+      usart:
+        enabled: false
+        test_path: tests/drivers/uart/uart_async_rx
+        fixture: ''
+        tests:
+          usart1:
+            enabled: true
+            scenario: drivers.uart.async_api
+            test_path: tests/drivers/uart/uart_async_api
+            fixture: gpio_loopback
+          async_rx:
+            enabled: true
+            scenario: drivers.uart.async_rx
+            test_path: tests/drivers/uart/uart_async_rx
+      gpio:
+        enabled: true
+        test_path: tests/drivers/gpio/gpio_basic_api
+        fixture: ''
+        tests:
+          gpio_1pin:
+            enabled: true
+            scenario: drivers.gpio.1pin
+            test_path: tests/drivers/gpio/gpio_api_1pin
+          gpio_get_direction:
+            enabled: true
+            scenario: drivers.gpio.get_direction
+            test_path: tests/drivers/gpio/gpio_get_direction
+          gpio_2pin:
+            enabled: false
+            scenario: drivers.gpio.2pin
+            test_path: tests/drivers/gpio/gpio_basic_api
+            fixture: gpio_loopback
+      spi:
+        enabled: false
+        test_path: tests/drivers/spi/spi_loopback
+        fixture: spi_loopback
+        tests:
+          spi_loopback:
+            enabled: true
+            scenario: drivers.spi.loopback
+      flash:
+        enabled: true
+        test_path: tests/drivers/flash/common
+        fixture: ''
+        tests:
+          flash_common_default:
+            enabled: true
+            scenario: drivers.flash.common.default
+      i2c:
+        enabled: false
+        test_path: tests/drivers/i2c/i2c_at24
+        fixture: i2c_at24
+        tests:
+          i2c_at24:
+            enabled: true
+            scenario: drivers.i2c.at24
+          i2c_at24_rtio:
+            enabled: true
+            scenario: drivers.i2c.at24.rtio
+      kernel:
+        enabled: true
+        fixture: ''
+        groups:
+          context:
+            enabled: false
+            test_path: tests/kernel/context
+            fixture: ''
+            tests:
+              context:
+                enabled: true
+                scenario: kernel.context
+              context_minimallibc:
+                enabled: true
+                scenario: kernel.context.minimallibc
+          semaphore:
+            enabled: false
+            test_path: tests/kernel/semaphore/semaphore
+            fixture: ''
+            tests:
+              semaphore:
+                enabled: true
+                scenario: kernel.semaphore
+          threads:
+            enabled: false
+            test_path: tests/kernel/threads/thread_apis
+            fixture: ''
+            tests:
+              threads_apis:
+                enabled: true
+                scenario: kernel.threads.apis
+          timer:
+            enabled: true
+            test_path: tests/kernel/timer/timer_api
+            fixture: ''
+            tests:
+              timer:
+                enabled: true
+                scenario: kernel.timer
+          mutex:
+            enabled: false
+            test_path: tests/kernel/mutex/mutex_api
+            fixture: ''
+            tests:
+              mutex:
+                enabled: true
+                scenario: kernel.mutex
+          common_timing:
+            enabled: false
+            test_path: tests/kernel/sleep
+            fixture: ''
+            tests:
+              common_timing:
+                enabled: true
+                scenario: kernel.common.timing
+              common_timing_minimallibc:
+                enabled: true
+                scenario: kernel.common.timing.minimallibc
+  gd32h75ey_eval:
+    enabled: false
+    platform: gd32h75ey_eval/gd32h75e
+    device_serial: /dev/ttyUSB0
+    device_serial_baud: 115200
+    opt_levels:
+    - default
+    - O1
+    - O2
+    - O3
+    - Os
+    - Ofast
+    - Og
+    west_flash: --runner=pyocd
+    peripherals:
+      kernel:
+        enabled: true
+        fixture: ''
+        groups:
+          context:
+            enabled: true
+            test_path: tests/kernel/context
+            fixture: ''
+            tests:
+              context:
+                enabled: true
+                scenario: kernel.context
+              context_minimallibc:
+                enabled: true
+                scenario: kernel.context.minimallibc
+          semaphore:
+            enabled: true
+            test_path: tests/kernel/semaphore/semaphore
+            fixture: ''
+            tests:
+              semaphore:
+                enabled: true
+                scenario: kernel.semaphore
+          threads:
+            enabled: true
+            test_path: tests/kernel/threads/thread_apis
+            fixture: ''
+            tests:
+              threads_apis:
+                enabled: true
+                scenario: kernel.threads.apis
+          timer:
+            enabled: true
+            test_path: tests/kernel/timer/timer_api
+            fixture: ''
+            tests:
+              timer:
+                enabled: true
+                scenario: kernel.timer
+          mutex:
+            enabled: true
+            test_path: tests/kernel/mutex/mutex_api
+            fixture: ''
+            tests:
+              mutex:
+                enabled: true
+                scenario: kernel.mutex
+          common_timing:
+            enabled: true
+            test_path: tests/kernel/sleep
+            fixture: ''
+            tests:
+              common_timing:
+                enabled: true
+                scenario: kernel.common.timing
+              common_timing_minimallibc:
+                enabled: true
+                scenario: kernel.common.timing.minimallibc
+  gd32f5hcr_eval:
+    enabled: true
+    platform: gd32f5hcr_eval/gd32w51x_f5hc
+    device_serial: /dev/ttyUSB0
+    device_serial_baud: 115200
+    # Legacy RS232/PL2303 adapter: route serial through the low-level PTY bridge
+    # (serial_pty_bridge.py) so twister never asserts DTR/RTS. Omit/false = native path.
+    serial_pty: true
+    # Optional wiring notes surfaced by:
+    #   python run_all.py --board gd32f5hcr_eval --hw-guide
+    hardware:
+      usart: "USART loopback: jumper the UART test TX<->RX pins (see uart overlay)."
+      spi: "SPI loopback: short SPI MOSI<->MISO on the eval header (see spi overlay)."
+      i2c: "I2C AT24: connect the AT24 EEPROM (SDA/SCL + pull-ups) per the i2c overlay."
+      gpio: "GPIO: follow the gpio test overlay; 2pin cases need two pins jumpered."
+    opt_levels:
+    - default
+    - O1
+    - O2
+    - O3
+    - Os
+    - Ofast
+    - Og
+    west_flash: --runner=pyocd
+    peripherals:
+      usart:
+        enabled: true
+        test_path: tests/drivers/uart/uart_async_rx
+        fixture: ''
+        tests:
+          usart1:
+            enabled: true
+            scenario: drivers.uart.async_api
+            test_path: tests/drivers/uart/uart_async_api
+            fixture: gpio_loopback
+          async_rx:
+            enabled: true
+            scenario: drivers.uart.async_rx
+            test_path: tests/drivers/uart/uart_async_rx
+      gpio:
+        enabled: true
+        test_path: tests/drivers/gpio/gpio_basic_api
+        fixture: ''
+        tests:
+          gpio_1pin:
+            enabled: true
+            scenario: drivers.gpio.1pin
+            test_path: tests/drivers/gpio/gpio_api_1pin
+          gpio_get_direction:
+            enabled: true
+            scenario: drivers.gpio.get_direction
+            test_path: tests/drivers/gpio/gpio_get_direction
+          gpio_2pin:
+            enabled: true
+            scenario: drivers.gpio.2pin
+            test_path: tests/drivers/gpio/gpio_basic_api
+            fixture: gpio_loopback
+      spi:
+        enabled: true
+        test_path: tests/drivers/spi/spi_loopback
+        fixture: spi_loopback
+        tests:
+          spi_loopback:
+            enabled: true
+            scenario: drivers.spi.loopback
+      flash:
+        enabled: true
+        test_path: tests/drivers/flash/common
+        fixture: ''
+        tests:
+          # gd32f5hcr_eval.conf (auto-applied board default) targets the
+          # external SPI NOR (nor_flash), so this scenario tests nor_flash.
+          flash_common_default:
+            enabled: true
+            scenario: drivers.flash.common.default
+          # On-chip flash0: forces CONFIG_SPI_NOR=n via
+          # gd32f5hcr_eval_internal.conf (see testcase.yaml).
+          flash_common_internal:
+            enabled: true
+            scenario: drivers.flash.common.gd32_internal
+          # NOTE: drivers.flash.common.gd32_nor is NOT listed here - it is a
+          # duplicate of flash_common_default above (same auto-applied board
+          # conf, same external NOR target). Run it manually via
+          # `--test drivers.flash.common.gd32_nor` if ever needed standalone.
+      i2c:
+        enabled: true
+        test_path: tests/drivers/i2c/i2c_at24
+        fixture: i2c_at24
+        tests:
+          i2c_at24:
+            enabled: true
+            scenario: drivers.i2c.at24
+          i2c_at24_rtio:
+            enabled: true
+            scenario: drivers.i2c.at24.rtio
+      kernel:
+        enabled: true
+        fixture: ''
+        groups:
+          context:
+            enabled: true
+            test_path: tests/kernel/context
+            fixture: ''
+            tests:
+              context:
+                enabled: true
+                scenario: kernel.context
+              context_minimallibc:
+                enabled: true
+                scenario: kernel.context.minimallibc
+          semaphore:
+            enabled: true
+            test_path: tests/kernel/semaphore/semaphore
+            fixture: ''
+            tests:
+              semaphore:
+                enabled: true
+                scenario: kernel.semaphore
+          threads:
+            enabled: true
+            test_path: tests/kernel/threads/thread_apis
+            fixture: ''
+            tests:
+              threads_apis:
+                enabled: true
+                scenario: kernel.threads.apis
+          timer:
+            enabled: true
+            test_path: tests/kernel/timer/timer_api
+            fixture: ''
+            tests:
+              timer:
+                enabled: true
+                scenario: kernel.timer
+          mutex:
+            enabled: true
+            test_path: tests/kernel/mutex/mutex_api
+            fixture: ''
+            tests:
+              mutex:
+                enabled: true
+                scenario: kernel.mutex
+          common_timing:
+            enabled: true
+            test_path: tests/kernel/sleep
+            fixture: ''
+            tests:
+              common_timing:
+                enabled: true
+                scenario: kernel.common.timing
+              common_timing_minimallibc:
+                enabled: true
+                scenario: kernel.common.timing.minimallibc
+  gd32m531r_eval:
+    enabled: false
+    platform: gd32m531r_eval/gd32m531
+    device_serial: /dev/ttyUSB0
+    device_serial_baud: 115200
+    opt_levels:
+    - default
+    - O1
+    - O2
+    - O3
+    - Os
+    - Ofast
+    - Og
+    west_flash: --runner=pyocd
+
+    peripherals:
+      usart:
+        enabled: true
+        test_path: tests/drivers/uart/uart_async_rx
+        fixture: ""
+        tests:
+          usart1:
+            enabled: true
+            scenario: drivers.uart.async_api
+            test_path: tests/drivers/uart/uart_async_api
+            fixture: gpio_loopback
+          async_rx:
+            enabled: true
+            scenario: drivers.uart.async_rx
+
+            test_path: tests/drivers/uart/uart_async_rx
+      gpio:
+        enabled: true
+        test_path: tests/drivers/gpio/gpio_basic_api
+        fixture: ""
+        tests:
+          gpio_1pin:
+            enabled: true
+            scenario: drivers.gpio.1pin
+            test_path: tests/drivers/gpio/gpio_api_1pin
+          gpio_get_direction:
+            enabled: true
+            scenario: drivers.gpio.get_direction
+            test_path: tests/drivers/gpio/gpio_get_direction
+          gpio_2pin:
+            enabled: true
+            scenario: drivers.gpio.2pin
+
+            test_path: tests/drivers/gpio/gpio_basic_api
+            fixture: gpio_loopback
+      spi:
+        enabled: true
+        test_path: tests/drivers/spi/spi_loopback
+        fixture: spi_loopback
+        tests:
+          spi_loopback:
+            enabled: true
+            scenario: drivers.spi.loopback
+
+      flash:
+        enabled: true
+        test_path: tests/drivers/flash/common
+        fixture: ""
+        tests:
+          flash_common_default:
+            enabled: true
+            scenario: drivers.flash.common.default
+
+      i2c:
+        enabled: true
+        test_path: tests/drivers/i2c/i2c_at24
+        fixture: i2c_at24
+        tests:
+          i2c_at24:
+            enabled: true
+            scenario: drivers.i2c.at24
+          i2c_at24_rtio:
+            enabled: true
+            scenario: drivers.i2c.at24.rtio
+
+      kernel:
+        enabled: true
+        fixture: ""
+        groups:
+          context:
+            enabled: true
+            test_path: tests/kernel/context
+            fixture: ""
+            tests:
+              context:
+                enabled: true
+                scenario: kernel.context
+              context_minimallibc:
+                enabled: true
+                scenario: kernel.context.minimallibc
+
+          semaphore:
+            enabled: true
+            test_path: tests/kernel/semaphore/semaphore
+            fixture: ""
+            tests:
+              semaphore:
+                enabled: true
+                scenario: kernel.semaphore
+
+          threads:
+            enabled: true
+            test_path: tests/kernel/threads/thread_apis
+            fixture: ""
+            tests:
+              threads_apis:
+                enabled: true
+                scenario: kernel.threads.apis
+
+          timer:
+            enabled: true
+            test_path: tests/kernel/timer/timer_api
+            fixture: ""
+            tests:
+              timer:
+                enabled: true
+                scenario: kernel.timer
+
+          mutex:
+            enabled: true
+            test_path: tests/kernel/mutex/mutex_api
+            fixture: ""
+            tests:
+              mutex:
+                enabled: true
+                scenario: kernel.mutex
+
+          common_timing:
+            enabled: true
+            test_path: tests/kernel/sleep
+            fixture: ""
+            tests:
+              common_timing:
+                enabled: true
+                scenario: kernel.common.timing
+              common_timing_minimallibc:
+                enabled: true
+                scenario: kernel.common.timing.minimallibc

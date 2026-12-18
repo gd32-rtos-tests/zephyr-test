@@ -1,0 +1,5 @@
+# Robot Framework driver layer dependencies for the GD32 twister suite.
+# Install into zephyr_test/.venv; the heavy west/twister/pyocd stack lives in
+# the separate Zephyr venv and is invoked as a subprocess.
+robotframework>=6.1
+pyyaml>=6.0

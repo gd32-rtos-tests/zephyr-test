@@ -1,0 +1,53 @@
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+&pinctrl {
+	ckout0_default: ckout0_default {
+		group1 {
+			pinmux = <CK_OUT0_PA8>;
+			slew-rate = "max-speed-50mhz";
+		};
+	};
+
+	timer2_pwm_default: timer2_pwm_default {
+		group1 {
+			pinmux = <TIMER2_CH0_PA6>;
+		};
+	};
+};
+
+/* PA8 is shared with I2C1 SDA, so I2C1 must be off to use CKOUT0. */
+&i2c1 {
+	status = "disabled";
+};
+
+/* HXTAL / 5 = 5 MHz on PA8 */
+&ckout0 {
+	clocks = <&cctl GD32_CKOUT0SRC_HXTAL>;
+	clock-names = "clksel";
+	prescaler = <GD32_CKOUT0_DIV5>;
+	pinctrl-0 = <&ckout0_default>;
+	pinctrl-names = "default";
+	status = "okay";
+};
+
+/* Enabled only so that get_rate() applies the timer clock rule (APB2 timer). */
+&timer0 {
+	status = "okay";
+};
+
+/* Enabled only so that get_rate() applies the timer clock rule (APB1 timer). */
+&timer1 {
+	status = "okay";
+};
+
+/* PWM on PA6 (LED3 pin): 100 MHz timer clock / 100 = 1 MHz counter, 1 kHz output */
+&timer2 {
+	status = "okay";
+	prescaler = <99>;
+
+	pwm {
+		status = "okay";
+		pinctrl-0 = <&timer2_pwm_default>;
+		pinctrl-names = "default";
+	};
+};

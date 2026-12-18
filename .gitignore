@@ -1,0 +1,48 @@
+# 日志目录
+/logs/
+
+# 测试输出目录
+/testout/
+
+# Twister 输出目录
+twister-out*/
+
+# Robot Framework 在当前目录生成的报告
+/output.xml
+/log.html
+/report.html
+selenium-screenshot-*.png
+
+# 构建目录（只锚定本工程自己的，避免误伤 .venv 里 pip 等包内的同名目录）
+/build/
+/clock_check/build/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# .git 目录的压缩备份
+.git*.7z
+*.7z
+
+# 日志与临时文件
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# .venv 随仓库提交，保证脚本在任何环境都能直接运行
+!.venv/**

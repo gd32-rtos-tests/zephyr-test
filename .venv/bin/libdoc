@@ -1,0 +1,6 @@
+#!/home/jpw/samba_share/work/zephyr1/zephyrproject/zephyr_test/.venv/bin/python
+import sys
+from robot.libdoc import libdoc_cli
+if __name__ == '__main__':
+    sys.argv[0] = sys.argv[0].removesuffix('.exe')
+    sys.exit(libdoc_cli())
